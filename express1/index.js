@@ -2,8 +2,11 @@
 import express from 'express'
 //npm i chalk 
 import chalk from 'chalk'
+import e from 'express'
 const app = express()
-//endpoint=>url path
+//middleware  =>express.json 
+app.use(express.json())
+//endpoint (url path)
 app.get('/user', (req, res) => {
     res.json('list of users')//callback function
 })
@@ -32,21 +35,62 @@ app.delete('/user',(req,res)=>{
 })
 //simulation db
 const profiles=[
-    {id:1,name:'Anna', age:20},
-    {id:2,name:'Marie', age:22},
-    {id:3, name:'Stacy', age:23},
-    {id:4,name:'Steff', age:24}
+    {id:1,name:'Anna', age:20,followers:200},
+    {id:2,name:'Marie', age:22, followers:300},
+    {id:3, name:'Stacy', age:23, followers:400},
+    {id:4,name:'Steff', age:24, followers:500}
 ]
 app.get('/all',(req,res)=>{
     res.json(profiles)
 })
 
+//practice on simulation db
+let nextId=5
+app.post('/profiles',(req,res)=>{
+    const{name,age,followers}=req.body//req.body holds the values and the we destructure with const
 
+    if(!name||!age||!followers){
+        return res.status(404).json({error:'add profile requirements'})
+    }
+    const newProfile={id: nextId++,name,age,followers}
+    profiles.push(newProfile)
 
-//START HERE
-app.get('/profiles/:id',(req,res)=>{
-    const{id}=req.params //destructuring=>pulling a value off an object
+    res.status(201).json(newProfile)
 })
+//getting by id
+app.get('/profiles/:id',(req,res)=>{
+    const id =req.params.id //destructuring=>pulling a value off an object
+
+const profile = profiles.find((p)=>p.id===Number(id))
+if(!profile){
+    return res.status(404).json({error:"Error profile not found"})//edited to match my project
+}    
+res.json(profile)
+})
+
+//getting by name=>params=>http://localhost:3002/profile/Steff
+app.get('/profile/:name',(req,res)=>{
+    const name=req.params.name
+   // const {name}=req.query
+    const filteredProfiles=profiles.filter((p)=>p.name===name)
+    if(filteredProfiles.length===0){
+        return res.status(404).json({error:'no profile under that name'})
+    }
+    res.json(filteredProfiles)
+})
+//getting name by query=>http://localhost:3002/profile?name=Anna
+app.get('/profile',(req,res)=>{
+     const {name}=req.query
+    const filteredProfiles=profiles.filter((p)=>p.name===name)
+    if(filteredProfiles.length===0){
+        return res.status(404).json({error:'no profile under that name'})
+    }
+    res.json(filteredProfiles)
+})
+
+
+
+
 //server started at port 3002
 app.listen(3002, () => {
     console.log(chalk.magenta('server is running on http://localhost:3002'))
