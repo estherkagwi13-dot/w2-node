@@ -38,7 +38,8 @@ const profiles=[
     {id:1,name:'Anna', age:20,followers:200},
     {id:2,name:'Marie', age:22, followers:300},
     {id:3, name:'Stacy', age:23, followers:400},
-    {id:4,name:'Steff', age:24, followers:500}
+    {id:4,name:'Steff', age:24, followers:500},
+    {id:5, name:'Grace',age:30,followers:100}
 ]
 app.get('/all',(req,res)=>{
     res.json(profiles)
@@ -57,8 +58,19 @@ app.post('/profiles',(req,res)=>{
 
     res.status(201).json(newProfile)
 })
+
+app.put('/profiles/:name',(req,res)=>{
+    const currentName=req.params.name
+    const newName=req.body.name
+    const profile=profiles.find((p)=>p.name ===currentName)
+    if(!profile){
+        return res.status(404).json({error:'profile not found'})
+    }
+    profile.name=newName
+    res.json(profile)
+})
 //getting by id
-app.get('/profiles/:id',(req,res)=>{
+app.get('/profile/:id',(req,res)=>{
     const id =req.params.id //destructuring=>pulling a value off an object
 
 const profile = profiles.find((p)=>p.id===Number(id))
@@ -87,9 +99,6 @@ app.get('/profile',(req,res)=>{
     }
     res.json(filteredProfiles)
 })
-
-
-
 
 //server started at port 3002
 app.listen(3002, () => {
