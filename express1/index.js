@@ -46,7 +46,7 @@ app.get('/all',(req,res)=>{
 })
 
 //practice on simulation db
-
+//adding a  new user in simulation db
 app.post('/profiles',(req,res)=>{
     const{name,age,followers}=req.body//req.body holds the values and the we destructure with const
 
@@ -58,7 +58,7 @@ app.post('/profiles',(req,res)=>{
 
     res.status(201).json(newProfile)
 })
-//updating user in simulation db
+//updating user details in simulation db
 app.put('/profiles/:id',(req,res)=>{
     const id=req.params.id
     const profile=profiles.find((p)=>p.id===Number(id))
@@ -68,6 +68,18 @@ app.put('/profiles/:id',(req,res)=>{
     }
     profile.name=name
     res.json(profiles)
+})
+//delete user from a simulation db
+app.delete('/delete/:id',(req,res)=>{     
+    const id=req.params.id
+    const profileIndex=profiles.findIndex((p)=>p.id===Number(id))
+    const deleteProfile=profiles.slice(profiles,-1) //slice
+    
+    if(profileIndex===-1){
+    return res.status(404).json({error:'profile not available'})
+}
+    
+    res.status(200).json({'message':"profile delete successfully"})
 })
 //getting by id
 app.get('/profile/:id',(req,res)=>{
