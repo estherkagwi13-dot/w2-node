@@ -46,28 +46,28 @@ app.get('/all',(req,res)=>{
 })
 
 //practice on simulation db
-let nextId=5
+
 app.post('/profiles',(req,res)=>{
     const{name,age,followers}=req.body//req.body holds the values and the we destructure with const
 
-    if(!name||!age||!followers){
+    if(!name||!age||!followers){    
         return res.status(404).json({error:'add profile requirements'})
     }
-    const newProfile={id: nextId++,name,age,followers}
+    const newProfile={id: profiles.length + 1,name,age,followers}
     profiles.push(newProfile)
 
     res.status(201).json(newProfile)
 })
-
-app.put('/profiles/:name',(req,res)=>{
-    const currentName=req.params.name
-    const newName=req.body.name
-    const profile=profiles.find((p)=>p.name ===currentName)
+//updating user in simulation db
+app.put('/profiles/:id',(req,res)=>{
+    const id=req.params.id
+    const profile=profiles.find((p)=>p.id===Number(id))
+    const {name}=req.body
     if(!profile){
-        return res.status(404).json({error:'profile not found'})
+        return res.status(404).json({error:'profile id does not exist'})
     }
-    profile.name=newName
-    res.json(profile)
+    profile.name=name
+    res.json(profiles)
 })
 //getting by id
 app.get('/profile/:id',(req,res)=>{
