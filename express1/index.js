@@ -67,7 +67,7 @@ app.put('/profiles/:id',(req,res)=>{
         return res.status(404).json({error:'profile id does not exist'})
     }
     profile.name=name
-    res.json(profiles)
+    res.json(profiles)  
 })
 //delete user from a simulation db
 app.delete('/delete/:id',(req,res)=>{     
